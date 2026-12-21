@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#050d0b" />
+  <title>Christmas Treasure Hunt 2026</title>
+  <style>
+    :root {
+      --bg-0: #050d0b;
+      --surface: #0d1a16;
+      --surface-2: #081210;
+      --border: #1a2b26;
+      --border-2: #24382f;
+      --text: #eef4f1;
+      --muted: #8fa39b;
+      --gold: #f0c56b;
+      --gold-deep: #d9a84a;
+      --ok: #5ec98b;
+      --err: #e26d6d;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body { height: 100%; }
+
+    body {
+      margin: 0;
+      padding: 20px 16px;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--text);
+      background: radial-gradient(130% 90% at 50% 0%, #0d211b 0%, #081512 45%, #050d0b 100%);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* ---------- Festive atmosphere ---------- */
+    .aurora {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(40% 30% at 15% 0%, rgba(240, 197, 107, 0.10), transparent 70%),
+        radial-gradient(35% 28% at 85% 10%, rgba(90, 169, 230, 0.10), transparent 70%),
+        radial-gradient(45% 35% at 50% 100%, rgba(47, 158, 110, 0.08), transparent 70%);
+    }
+
+    .snow {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.5;
+      background-image:
+        radial-gradient(1.5px 1.5px at 20px 30px, rgba(255, 255, 255, 0.9), transparent 100%),
+        radial-gradient(1.5px 1.5px at 110px 80px, rgba(255, 255, 255, 0.7), transparent 100%),
+        radial-gradient(2px 2px at 160px 150px, rgba(255, 255, 255, 0.8), transparent 100%),
+        radial-gradient(1px 1px at 60px 170px, rgba(255, 255, 255, 0.6), transparent 100%);
+      background-size: 220px 220px, 180px 180px, 260px 260px, 200px 200px;
+      animation: snow 18s linear infinite;
+    }
+
+    @keyframes snow {
+      to {
+        background-position: 0 220px, 0 180px, 0 260px, 0 200px;
+      }
+    }
+
+    /* ---------- App shell ---------- */
+    .app {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 400px;
+      background: linear-gradient(180deg, rgba(13, 26, 22, 0.96), rgba(8, 18, 16, 0.98));
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 26px 22px 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+
+    /* ---------- Header ---------- */
+    .header { text-align: center; margin-bottom: 22px; }
+
+    .mark {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 14px;
+      display: grid;
+      place-items: center;
+      border-radius: 16px;
+      background: radial-gradient(circle at 50% 30%, rgba(240, 197, 107, 0.22), rgba(240, 197, 107, 0.05));
+      border: 1px solid rgba(240, 197, 107, 0.3);
+      color: var(--gold);
+      box-shadow: 0 0 24px rgba(240, 197, 107, 0.18);
+    }
+    .mark svg { width: 26px; height: 26px; }
+
+    .header h1 {
+      margin: 0 0 6px;
+      font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      font-size: 1.3rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      background: linear-gradient(180deg, #f7dc9a, #d9a84a);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .header .sub {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+    }
+
+    /* ---------- Screens ---------- */
+    .screen { display: none; }
+    .screen.active { display: block; animation: fade 0.28s ease; }
+
+    @keyframes fade {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    /* ---------- Team selection ---------- */
+    .lede {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      letter-spacing: 0.02em;
+      margin: 0 0 16px;
+    }
+
+    .team-btn {
+      position: relative;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 20px;
+      margin-bottom: 12px;
+      border-radius: 18px;
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .team-btn:active { transform: scale(0.985); }
+
+    .team-btn .icon { width: 26px; height: 26px; flex: none; }
+
+    .team-btn .label {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+    }
+    .team-btn .name { font-size: 1.02rem; }
+    .team-btn .tag {
+      font-size: 0.68rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.7;
+    }
+
+    .team-btn .chev {
+      position: absolute;
+      right: 18px;
+      width: 18px;
+      height: 18px;
+      opacity: 0.5;
+    }
+
+    .team-btn.white {
+      background: linear-gradient(160deg, #ffffff 0%, #e9f3f8 50%, #cfe2ec 100%);
+      color: #0a1a15;
+      box-shadow: 0 12px 26px rgba(180, 210, 225, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+    .team-btn.blue {
+      background: linear-gradient(160deg, #2f7cc4 0%, #1f5a97 55%, #143c68 100%);
+      color: #eaf4ff;
+      box-shadow: 0 12px 26px rgba(31, 90, 151, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+
+    @media (hover: hover) {
+      .team-btn:hover { transform: translateY(-2px); }
+      .team-btn.white:hover {
+        box-shadow: 0 18px 34px rgba(180, 210, 225, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+      }
+      .team-btn.blue:hover {
+        box-shadow: 0 18px 34px rgba(31, 90, 151, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      }
+    }
+
+    .foot {
+      text-align: center;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin: 16px 0 0;
+      letter-spacing: 0.04em;
+    }
+    .foot .dot { color: var(--gold); margin: 0 4px; }
+
+    /* ---------- Meta + progress ---------- */
+    .meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .badge.white {
+      color: #eef4f1;
+      background: rgba(255, 255, 255, 0.07);
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+    .badge.blue {
+      color: #8ecbf5;
+      background: rgba(90, 169, 230, 0.12);
+      border-color: rgba(90, 169, 230, 0.3);
+    }
+
+    .step {
+      font-size: 0.66rem;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .progress {
+      height: 3px;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+    .progress span {
+      display: block;
+      height: 100%;
+      width: 0;
+      border-radius: 3px;
+      background: linear-gradient(90deg, #d9a84a, #f7dc9a);
+      box-shadow: 0 0 10px rgba(240, 197, 107, 0.5);
+      transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* ---------- Panel (unlock intro) ---------- */
+    .panel { text-align: center; margin-bottom: 20px; }
+
+    .panel-icon {
+      display: inline-grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      margin-bottom: 12px;
+      background: radial-gradient(circle at 50% 30%, rgba(240, 197, 107, 0.18), rgba(240, 197, 107, 0.04));
+      border: 1px solid rgba(240, 197, 107, 0.25);
+      color: var(--gold);
+    }
+    .panel-icon svg { width: 22px; height: 22px; }
+
+    .panel-title {
+      margin: 0 0 6px;
+      font-family: "Iowan Old Style", Palatino, Georgia, serif;
+      font-size: 1.05rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .panel-hint {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* ---------- Fields ---------- */
+    .field { margin-bottom: 16px; }
+
+    .label {
+      display: block;
+      margin: 0 0 8px;
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .otp-row {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+    }
+
+    .otp-input {
+      width: 100%;
+      height: 52px;
+      text-align: center;
+      font-family: inherit;
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--text);
+      caret-color: var(--gold);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+    .otp-input:focus {
+      border-color: var(--gold);
+      background: #0a1613;
+      box-shadow: 0 0 0 3px rgba(240, 197, 107, 0.14);
+    }
+
+    /* ---------- Messages ---------- */
+    .msg {
+      min-height: 18px;
+      margin: 4px 0 12px;
+      text-align: center;
+      font-size: 0.8rem;
+    }
+    .msg.err { color: var(--err); }
+    .msg.ok { color: var(--ok); }
+
+    /* ---------- Buttons ---------- */
+    .btn {
+      width: 100%;
+      padding: 15px;
+      border-radius: 14px;
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn:active { transform: scale(0.99); }
+    .btn + .btn { margin-top: 9px; }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #f7dc9a 0%, #e0b35a 100%);
+      color: #1a1305;
+      box-shadow: 0 10px 22px rgba(240, 197, 107, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    }
+    .btn-primary:hover {
+      box-shadow: 0 14px 28px rgba(240, 197, 107, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: var(--border);
+      color: var(--muted);
+    }
+    .btn-ghost:hover { border-color: var(--border-2); color: #a9bcb4; }
+
+    /* ---------- Riddle card ---------- */
+    .riddle-card {
+      position: relative;
+      background: linear-gradient(180deg, rgba(16, 32, 27, 0.9), rgba(8, 18, 16, 0.95));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px 20px;
+      margin-bottom: 20px;
+      min-height: 110px;
+      overflow: hidden;
+    }
+    .riddle-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(120% 80% at 50% 0%, rgba(240, 197, 107, 0.08), transparent 60%);
+    }
+
+    .riddle-label {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.64rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 12px;
+    }
+    .riddle-label::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 1px;
+      transform: rotate(45deg);
+      background: var(--gold);
+      box-shadow: 0 0 8px rgba(240, 197, 107, 0.6);
+    }
+
+    .riddle-text {
+      position: relative;
+      margin: 0;
+      font-size: 1rem;
+      line-height: 1.7;
+      color: var(--text);
+    }
+
+    /* ---------- Win ---------- */
+    .win { text-align: center; padding: 8px 0 2px; }
+
+    .win-icon {
+      display: inline-grid;
+      place-items: center;
+      width: 64px;
+      height: 64px;
+      margin-bottom: 14px;
+      border-radius: 20px;
+      background: radial-gradient(circle at 50% 30%, rgba(240, 197, 107, 0.25), rgba(240, 197, 107, 0.04));
+      border: 1px solid rgba(240, 197, 107, 0.3);
+      color: var(--gold);
+      animation: pulse 2.4s ease-in-out infinite;
+    }
+    .win-icon svg { width: 32px; height: 32px; }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 30px rgba(240, 197, 107, 0.25); }
+      50% { box-shadow: 0 0 44px rgba(240, 197, 107, 0.45); }
+    }
+
+    .win h2 {
+      margin: 0 0 8px;
+      font-family: "Iowan Old Style", Palatino, Georgia, serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      background: linear-gradient(180deg, #f7dc9a, #d9a84a);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .win p {
+      margin: 0 0 22px;
+      font-size: 0.86rem;
+      line-height: 1.65;
+      color: var(--muted);
+    }
+
+    /* ---------- Reduced motion ---------- */
+    @media (prefers-reduced-motion: reduce) {
+      .snow { animation: none; }
+      .win-icon { animation: none; }
+      .screen.active { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="aurora" aria-hidden="true"></div>
+  <div class="snow" aria-hidden="true"></div>
+
+  <main class="app">
+    <header class="header">
+      <div class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+             stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3 7 10h3l-4 6h5v4h2v-4h5l-4-6h3l-5-7z"/>
+        </svg>
+      </div>
+      <h1>Christmas Treasure Hunt</h1>
+      <p class="sub">Follow the clues. Unwrap the magic.</p>
+    </header>
+
+    <!-- Screen 1: Team Selection -->
+    <section id="screenTeam" class="screen active">
+      <p class="lede">Select your team to begin</p>
+
+      <button class="team-btn white" onclick="selectTeam('A')">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+          <path d="M12 3v18M4.5 7.5l15 9M19.5 7.5l-15 9"/>
+          <path d="M12 6.5 9.8 8.5M12 6.5l2.2 2M12 17.5l-2.2-2M12 17.5l2.2-2"/>
+        </svg>
+        <span class="label">
+          <span class="name">Team White</span>
+          <span class="tag">Team A</span>
+        </span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 5l7 7-7 7"/>
+        </svg>
+      </button>
+
+      <button class="team-btn blue" onclick="selectTeam('B')">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3l2.4 5.6L20 9.2l-4 3.9.9 5.9L12 16.2 7.1 19l.9-5.9-4-3.9 5.6-.6L12 3z"/>
+        </svg>
+        <span class="label">
+          <span class="name">Team Blue</span>
+          <span class="tag">Team B</span>
+        </span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 5l7 7-7 7"/>
+        </svg>
+      </button>
+
+      <p class="foot">12 clues <span class="dot">·</span> 2 teams <span class="dot">·</span> 1 prize</p>
+    </section>
+
+    <!-- Screen 2: Unlock (code entry) -->
+    <section id="screenUnlock" class="screen">
+      <div class="meta">
+        <span id="teamBadgeUnlock" class="badge white">Team White</span>
+        <span id="stepCounterUnlock" class="step">Clue 1 of 12</span>
+      </div>
+      <div class="progress"><span id="progressBar"></span></div>
+
+      <div class="panel">
+        <span class="panel-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+               stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4.5" y="10.5" width="15" height="9.5" rx="2.5"/>
+            <path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>
+          </svg>
+        </span>
+        <h2 id="unlockTitle" class="panel-title">Unlock Clue 1</h2>
+        <p id="unlockHint" class="panel-hint">Enter the starting code to reveal the first clue.</p>
+      </div>
+
+      <div id="prevBlock" class="field" style="display: none;">
+        <label id="prevLabel" class="label">Code 1</label>
+        <div id="prevOtp" class="otp-row"></div>
+      </div>
+
+      <div class="field">
+        <label id="currLabel" class="label">Code 1</label>
+        <div id="currOtp" class="otp-row"></div>
+      </div>
+
+      <div id="verifyMsg" class="msg"></div>
+
+      <button class="btn btn-primary" onclick="checkCodes()">Unlock clue</button>
+      <button class="btn btn-ghost" onclick="backFromUnlock()">Back</button>
+    </section>
+
+    <!-- Screen 3: Riddle -->
+    <section id="screenRiddle" class="screen">
+      <div class="meta">
+        <span id="teamBadgeRiddle" class="badge white">Team White</span>
+        <span id="stepCounterRiddle" class="step">Clue 1 of 12</span>
+      </div>
+      <div class="progress"><span id="progressBarRiddle"></span></div>
+
+      <div class="riddle-card">
+        <div class="riddle-label">Clue</div>
+        <p id="riddleText" class="riddle-text"></p>
+      </div>
+
+      <button class="btn btn-primary" id="riddleNext" onclick="nextFromRiddle()">Enter next code</button>
+      <button class="btn btn-ghost" onclick="resetGame()">Exit hunt</button>
+    </section>
+
+    <!-- Screen 4: Win -->
+    <section id="screenWin" class="screen">
+      <div class="win">
+        <span class="win-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+               stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="9" width="16" height="11" rx="1.5"/>
+            <path d="M4 13h16"/>
+            <path d="M12 9v11"/>
+            <path d="M12 9c0-2.5-2-4-3.5-4S6 6.5 6 7.5 8 9 12 9z"/>
+            <path d="M12 9c0-2.5 2-4 3.5-4S18 6.5 18 7.5 16 9 12 9z"/>
+          </svg>
+        </span>
+        <h2 id="winTitle">Team White wins</h2>
+        <p>You completed all twelve clues in order. Head to the finish line to claim your prize.</p>
+        <button class="btn btn-ghost" onclick="resetGame()">Start over</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const SHEET_CSV_URL =
+      "https://docs.google.com/spreadsheets/d/1Hc1gVpXfGXVckzVK5KXgvNeHLZE7I6P7nlFYZr-Jyz8/export?format=csv";
+    const CACHE_KEY = "xmas_hunt_riddles_v1";
+
+    // Hardcoded 6-digit codes: Team A = Team White, Team B = Team Blue
+    const CODES = {
+      A: ["482915", "739104", "158627", "904382", "621759", "385410", "847293", "219648", "563801", "972146", "308574", "694218"],
+      B: ["517830", "860249", "342916", "795403", "128675", "643192", "951728", "274681", "409357", "836512", "592463", "718034"]
+    };
+
+    const TOTAL = 12;
+
+    // Riddles map populated from Google Sheets: { A: { 1: "..." }, B: { 1: "..." } }
+    let riddles = { A: {}, B: {} };
+    let currentTeam = null;
+    let currentIndex = 0;   // index of the clue being unlocked / displayed (0..11)
+    let busy = false;
+
+    /* ---------- CSV parsing ---------- */
+    function parseCSVLine(line) {
+      const cols = [];
+      let cur = "";
+      let quoted = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (quoted && line[i + 1] === '"') { cur += '"'; i++; }
+          else { quoted = !quoted; }
+        } else if (ch === "," && !quoted) {
+          cols.push(cur.trim());
+          cur = "";
+        } else {
+          cur += ch;
+        }
+      }
+      cols.push(cur.trim());
+      return cols;
+    }
+
+    function mapRowsToRiddles(text) {
+      const lines = text.split(/\r?\n/).filter((l) => l.trim() !== "");
+      if (lines.length < 2) return { A: {}, B: {} };
+
+      const headers = parseCSVLine(lines[0]).map((h) => h.toLowerCase());
+      const teamIdx = headers.indexOf("team");
+      const stepIdx = headers.indexOf("step");
+      const riddleIdx = headers.indexOf("riddle");
+
+      const next = { A: {}, B: {} };
+      for (let i = 1; i < lines.length; i++) {
+        const cols = parseCSVLine(lines[i]);
+        const team = (cols[teamIdx] || "").toUpperCase();
+        const step = Number(cols[stepIdx]);
+        const riddle = cols[riddleIdx] || "";
+        if ((team === "A" || team === "B") && step >= 1 && step <= TOTAL && riddle) {
+          next[team][step] = riddle;
+        }
+      }
+      return next;
+    }
+
+    function countLoadedRiddles(map) {
+      return Object.keys(map.A).length + Object.keys(map.B).length;
+    }
+
+    /* ---------- Sheet sync (silent) ---------- */
+    async function loadRiddles() {
+      const cached = localStorage.getItem(CACHE_KEY);
+      if (cached) {
+        try {
+          const parsed = JSON.parse(cached);
+          if (countLoadedRiddles(parsed) > 0) riddles = parsed;
+        } catch (e) { /* ignore */ }
+      }
+
+      try {
+        const res = await fetch(`${SHEET_CSV_URL}&t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const csvText = await res.text();
+        const parsed = mapRowsToRiddles(csvText);
+        if (countLoadedRiddles(parsed) > 0) {
+          riddles = parsed;
+          localStorage.setItem(CACHE_KEY, JSON.stringify(parsed));
+        }
+      } catch (err) {
+        // silently keep cached riddles
+      }
+
+      if (document.getElementById("screenRiddle").classList.contains("active")) {
+        renderRiddleText();
+      }
+    }
+
+    /* ---------- Screen helpers ---------- */
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach((el) => el.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+    }
+
+    function updateBadge(elId) {
+      const el = document.getElementById(elId);
+      if (currentTeam === "A") {
+        el.textContent = "Team White";
+        el.className = "badge white";
+      } else {
+        el.textContent = "Team Blue";
+        el.className = "badge blue";
+      }
+    }
+
+    function setProgress(elId, stepNumber) {
+      document.getElementById(elId).style.width = `${(stepNumber / TOTAL) * 100}%`;
+    }
+
+    /* ---------- OTP inputs ---------- */
+    function buildOtpRow(containerId) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = "";
+
+      for (let i = 0; i < 6; i++) {
+        const input = document.createElement("input");
+        input.type = "text";
+        input.inputMode = "numeric";
+        input.pattern = "[0-9]*";
+        input.maxLength = 1;
+        input.className = "otp-input";
+        input.autocomplete = "off";
+
+        input.addEventListener("input", (e) => {
+          const digits = e.target.value.replace(/\D/g, "");
+          if (digits.length > 1) {
+            for (let k = 0; k < digits.length && i + k < 6; k++) {
+              container.children[i + k].value = digits[k];
+            }
+            const focusAt = Math.min(i + digits.length, 5);
+            container.children[focusAt].focus();
+          } else {
+            e.target.value = digits;
+            if (digits && i < 5) container.children[i + 1].focus();
+          }
+        });
+
+        input.addEventListener("keydown", (e) => {
+          if (e.key === "Backspace" && !e.target.value && i > 0) {
+            container.children[i - 1].focus();
+          }
+        });
+
+        container.appendChild(input);
+      }
+    }
+
+    function getOtpValue(containerId) {
+      return Array.from(document.getElementById(containerId).querySelectorAll("input"))
+        .map((i) => i.value.trim())
+        .join("");
+    }
+
+    function clearOtp(containerId) {
+      document.getElementById(containerId)
+        .querySelectorAll("input")
+        .forEach((i) => (i.value = ""));
+    }
+
+    /* ---------- Game flow ---------- */
+    function selectTeam(team) {
+      currentTeam = team;
+      currentIndex = 0;
+      showUnlock();
+    }
+
+    function showUnlock() {
+      const n = currentIndex + 1;
+
+      updateBadge("teamBadgeUnlock");
+      document.getElementById("stepCounterUnlock").textContent = `Clue ${n} of ${TOTAL}`;
+      setProgress("progressBar", n - 1);
+
+      document.getElementById("unlockTitle").textContent = `Unlock Clue ${n}`;
+
+      const prevBlock = document.getElementById("prevBlock");
+      if (currentIndex === 0) {
+        prevBlock.style.display = "none";
+        document.getElementById("unlockHint").textContent =
+          "Enter the starting code to reveal the first clue.";
+      } else {
+        prevBlock.style.display = "block";
+        document.getElementById("prevLabel").textContent = `Code ${n - 1}`;
+        document.getElementById("unlockHint").textContent =
+          `Enter both codes to reveal Clue ${n}.`;
+      }
+
+      document.getElementById("currLabel").textContent = `Code ${n}`;
+
+      clearOtp("prevOtp");
+      clearOtp("currOtp");
+
+      const msg = document.getElementById("verifyMsg");
+      msg.textContent = "";
+      msg.className = "msg";
+
+      busy = false;
+      showScreen("screenUnlock");
+
+      const target = currentIndex === 0 ? "currOtp" : "prevOtp";
+      requestAnimationFrame(() => {
+        const first = document.getElementById(target).children[0];
+        if (first) first.focus();
+      });
+    }
+
+    function renderRiddleText() {
+      const n = currentIndex + 1;
+      document.getElementById("riddleText").textContent =
+        riddles[currentTeam]?.[n] ||
+        "This clue hasn't synced yet. Ask the host to refresh the sheet.";
+    }
+
+    function showRiddle() {
+      const n = currentIndex + 1;
+
+      updateBadge("teamBadgeRiddle");
+      document.getElementById("stepCounterRiddle").textContent = `Clue ${n} of ${TOTAL}`;
+      setProgress("progressBarRiddle", n);
+
+      renderRiddleText();
+
+      document.getElementById("riddleNext").textContent =
+        currentIndex === TOTAL - 1 ? "Finish hunt" : "Enter next code";
+
+      showScreen("screenRiddle");
+    }
+
+    function checkCodes() {
+      if (busy) return;
+
+      const msg = document.getElementById("verifyMsg");
+      const currExpected = CODES[currentTeam][currentIndex];
+      const currEntered = getOtpValue("currOtp");
+
+      let prevOk = true;
+      if (currentIndex > 0) {
+        const prevExpected = CODES[currentTeam][currentIndex - 1];
+        prevOk = getOtpValue("prevOtp") === prevExpected;
+      }
+
+      if (prevOk && currEntered === currExpected) {
+        busy = true;
+        msg.className = "msg ok";
+        msg.textContent = "Codes accepted";
+        setTimeout(() => {
+          busy = false;
+          showRiddle();
+        }, 420);
+      } else {
+        msg.className = "msg err";
+        msg.textContent = "Incorrect code. Check the sheet and try again.";
+      }
+    }
+
+    function nextFromRiddle() {
+      if (currentIndex === TOTAL - 1) {
+        showWin();
+      } else {
+        currentIndex++;
+        showUnlock();
+      }
+    }
+
+    function backFromUnlock() {
+      if (currentIndex === 0) {
+        resetGame();
+      } else {
+        currentIndex--;
+        showRiddle();
+      }
+    }
+
+    function showWin() {
+      const teamName = currentTeam === "A" ? "Team White" : "Team Blue";
+      document.getElementById("winTitle").textContent = `${teamName} wins`;
+      showScreen("screenWin");
+    }
+
+    function resetGame() {
+      currentTeam = null;
+      currentIndex = 0;
+      busy = false;
+      showScreen("screenTeam");
+    }
+
+    /* ---------- Init ---------- */
+    buildOtpRow("prevOtp");
+    buildOtpRow("currOtp");
+    loadRiddles();
+  </script>
+</body>
+</html>
