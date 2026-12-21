@@ -1,910 +1,422 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#050d0b" />
-  <title>Christmas Treasure Hunt 2026</title>
-  <style>
-    :root {
-      --bg-0: #050d0b;
-      --surface: #0d1a16;
-      --surface-2: #081210;
-      --border: #1a2b26;
-      --border-2: #24382f;
-      --text: #eef4f1;
-      --muted: #8fa39b;
-      --gold: #f0c56b;
-      --gold-deep: #d9a84a;
-      --ok: #5ec98b;
-      --err: #e26d6d;
-    }
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#0b2e22" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>Christmas Treasure Hunt 2026</title>
+<style>
+:root{
+  --pine:#0b2e22; --pine-2:#10402f; --pine-3:#17533d; --deep:#06201a;
+  --red:#d62f3a; --red-2:#a81f2b; --cream:#fbf3e4; --muted:#a9c4b6;
+  --gold:#f4cf7a; --ok:#7be0a4; --err:#ff8a8a;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --top:env(safe-area-inset-top,0px); --bot:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:var(--deep)}
+body{font-family:var(--sans);color:var(--cream);font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased;touch-action:manipulation}
 
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+/* ---------- Scene ---------- */
+.scene{position:fixed;inset:0;z-index:0;
+  background:
+   radial-gradient(70% 45% at 50% 0%,rgba(244,207,122,.16),transparent 70%),
+   radial-gradient(90% 60% at 50% 110%,rgba(214,47,58,.20),transparent 70%),
+   linear-gradient(180deg,#0f3b2c 0%,#0b2e22 55%,#06201a 100%)}
+.scene::after{content:"";position:absolute;inset:0;opacity:.07;
+  background:repeating-linear-gradient(45deg,#fff 0 2px,transparent 2px 14px)}
+#snow{position:fixed;inset:0;z-index:1;pointer-events:none}
 
-    html, body { height: 100%; }
+/* string lights */
+.lights{position:fixed;top:0;left:0;right:0;z-index:3;height:calc(34px + var(--top));pointer-events:none}
+.lights svg{position:absolute;top:var(--top);left:0;width:100%;height:30px}
+.bulbs{position:absolute;top:calc(var(--top) + 8px);left:0;right:0;display:flex;justify-content:space-around;padding:0 6px}
+.bulb{width:9px;height:13px;border-radius:50% 50% 55% 55%;position:relative;animation:tw 2.4s ease-in-out infinite}
+.bulb::before{content:"";position:absolute;top:-4px;left:2px;width:5px;height:5px;background:#2a3a33;border-radius:1px}
+.bulb.r{background:var(--red);box-shadow:0 0 10px 2px rgba(214,47,58,.7)}
+.bulb.g{background:#3ddc84;box-shadow:0 0 10px 2px rgba(61,220,132,.6)}
+.bulb.y{background:var(--gold);box-shadow:0 0 10px 2px rgba(244,207,122,.7)}
+.bulb:nth-child(3n){animation-delay:-.8s}.bulb:nth-child(3n+1){animation-delay:-1.6s}
+@keyframes tw{0%,100%{opacity:1}50%{opacity:.45}}
 
-    body {
-      margin: 0;
-      padding: 20px 16px;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      font-size: 15px;
-      line-height: 1.5;
-      color: var(--text);
-      background: radial-gradient(130% 90% at 50% 0%, #0d211b 0%, #081512 45%, #050d0b 100%);
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-    }
+/* ---------- App shell ---------- */
+.app{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;padding-top:calc(44px + var(--top))}
+.screen{display:none;flex:1;min-height:0;flex-direction:column;padding:6px 22px calc(18px + var(--bot))}
+.screen.active{display:flex;animation:in .3s ease}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column}
+.actions{padding-top:12px}
 
-    /* ---------- Festive atmosphere ---------- */
-    .aurora {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      background:
-        radial-gradient(40% 30% at 15% 0%, rgba(240, 197, 107, 0.10), transparent 70%),
-        radial-gradient(35% 28% at 85% 10%, rgba(90, 169, 230, 0.10), transparent 70%),
-        radial-gradient(45% 35% at 50% 100%, rgba(47, 158, 110, 0.08), transparent 70%);
-    }
+/* ---------- Buttons ---------- */
+.btn{width:100%;height:56px;border-radius:18px;border:0;font:600 1.02rem var(--sans);cursor:pointer;
+  transition:transform .12s ease,filter .15s ease}
+.btn:active{transform:scale(.97)}
+.btn-primary{color:#fff;background:linear-gradient(180deg,#ee4450,var(--red-2));
+  box-shadow:0 10px 24px rgba(214,47,58,.38),inset 0 1px 0 rgba(255,255,255,.3)}
+.btn-ghost{margin-top:8px;height:48px;background:transparent;color:var(--muted);font-weight:500}
 
-    .snow {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      opacity: 0.5;
-      background-image:
-        radial-gradient(1.5px 1.5px at 20px 30px, rgba(255, 255, 255, 0.9), transparent 100%),
-        radial-gradient(1.5px 1.5px at 110px 80px, rgba(255, 255, 255, 0.7), transparent 100%),
-        radial-gradient(2px 2px at 160px 150px, rgba(255, 255, 255, 0.8), transparent 100%),
-        radial-gradient(1px 1px at 60px 170px, rgba(255, 255, 255, 0.6), transparent 100%);
-      background-size: 220px 220px, 180px 180px, 260px 260px, 200px 200px;
-      animation: snow 18s linear infinite;
-    }
+/* ---------- Welcome ---------- */
+.hero{text-align:center;padding:14px 0 8px}
+.tree{width:132px;height:150px;margin:0 auto 6px;filter:drop-shadow(0 10px 24px rgba(0,0,0,.45))}
+.hero h1{margin:0;font:italic 700 2.1rem/1.05 var(--serif);letter-spacing:-.01em;color:var(--cream)}
+.hero h1 b{display:block;font-style:normal;font-size:.8rem;letter-spacing:.32em;color:var(--gold);font-weight:600;margin-bottom:6px}
+.hero p{margin:12px 0 0;color:var(--muted);font-size:.95rem}
 
-    @keyframes snow {
-      to {
-        background-position: 0 220px, 0 180px, 0 260px, 0 200px;
-      }
-    }
+.teams{display:grid;gap:12px;margin-top:auto;padding-top:18px}
+.team{display:flex;align-items:center;gap:14px;width:100%;padding:16px 18px;border-radius:22px;border:1px solid rgba(255,255,255,.14);
+  font:inherit;text-align:left;cursor:pointer;transition:transform .12s ease}
+.team:active{transform:scale(.97)}
+.team .dot{width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center}
+.team .dot svg{width:24px;height:24px}
+.team .t{flex:1}
+.team .t strong{display:block;font:700 1.15rem var(--serif)}
+.team .t span{font-size:.8rem;opacity:.75}
+.team.white{background:linear-gradient(160deg,#fff,#dcebe4);color:#0b2e22}
+.team.white .dot{background:#0b2e22;color:#fff}
+.team.blue{background:linear-gradient(160deg,#2f7cc4,#17487a);color:#eaf4ff}
+.team.blue .dot{background:rgba(255,255,255,.18)}
+.team .go{width:20px;height:20px;opacity:.55}
+.mini{text-align:center;color:var(--muted);font-size:.8rem;margin:16px 0 0}
 
-    /* ---------- App shell ---------- */
-    .app {
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      max-width: 400px;
-      background: linear-gradient(180deg, rgba(13, 26, 22, 0.96), rgba(8, 18, 16, 0.98));
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      padding: 26px 22px 22px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.04);
-    }
+/* ---------- Top meta + ornament progress ---------- */
+.meta{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.badge{padding:6px 12px;border-radius:999px;font-size:.78rem;font-weight:700;border:1px solid}
+.badge.white{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3);color:#fff}
+.badge.blue{background:rgba(90,169,230,.18);border-color:rgba(90,169,230,.5);color:#a8d6fb}
+.step{font-size:.82rem;color:var(--muted);font-weight:600}
+.orbs{display:flex;gap:5px;margin-bottom:20px}
+.orb{flex:1;height:8px;border-radius:8px;background:rgba(255,255,255,.12);transition:background .4s,box-shadow .4s}
+.orb.done{background:#3ddc84;box-shadow:0 0 8px rgba(61,220,132,.55)}
+.orb.now{background:var(--red);box-shadow:0 0 10px rgba(214,47,58,.8)}
 
-    /* ---------- Header ---------- */
-    .header { text-align: center; margin-bottom: 22px; }
+/* ---------- Unlock ---------- */
+.gift{width:76px;height:76px;margin:2px auto 10px;filter:drop-shadow(0 8px 16px rgba(0,0,0,.4))}
+.title{margin:0 0 4px;text-align:center;font:italic 700 1.6rem var(--serif)}
+.hint{margin:0 0 20px;text-align:center;color:var(--muted);font-size:.92rem}
+.field{margin-bottom:16px}
+.flabel{display:block;margin:0 0 8px 2px;font-size:.82rem;font-weight:600;color:var(--gold)}
+.otp{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+.otp input{width:100%;height:58px;text-align:center;font:600 1.4rem var(--sans);color:var(--cream);caret-color:var(--gold);
+  background:rgba(6,32,26,.75);border:1.5px solid rgba(255,255,255,.16);border-radius:14px;outline:none;padding:0;
+  -webkit-user-select:text;user-select:text;transition:border-color .15s,box-shadow .15s,transform .15s}
+.otp input:focus{border-color:var(--gold);box-shadow:0 0 0 4px rgba(244,207,122,.16)}
+.otp input.fill{border-color:rgba(244,207,122,.55)}
+.otp.shake{animation:shake .4s}
+.otp.shake input{border-color:var(--err)}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.msg{min-height:22px;text-align:center;font-size:.9rem;font-weight:500}
+.msg.err{color:var(--err)}.msg.ok{color:var(--ok)}
 
-    .mark {
-      width: 52px;
-      height: 52px;
-      margin: 0 auto 14px;
-      display: grid;
-      place-items: center;
-      border-radius: 16px;
-      background: radial-gradient(circle at 50% 30%, rgba(240, 197, 107, 0.22), rgba(240, 197, 107, 0.05));
-      border: 1px solid rgba(240, 197, 107, 0.3);
-      color: var(--gold);
-      box-shadow: 0 0 24px rgba(240, 197, 107, 0.18);
-    }
-    .mark svg { width: 26px; height: 26px; }
+/* ---------- Riddle ---------- */
+.letter{position:relative;margin:4px 0 8px;padding:30px 22px 26px;border-radius:22px;color:#33220f;
+  background:linear-gradient(180deg,#fff8ea,#f4e6c6);box-shadow:0 18px 40px rgba(0,0,0,.45);
+  border:2px dashed rgba(168,31,43,.45);outline:6px solid #fff8ea;outline-offset:-10px;outline-color:transparent}
+.letter .seal{position:absolute;top:-18px;left:50%;transform:translateX(-50%);width:38px;height:38px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#f26470,var(--red-2));display:grid;place-items:center;
+  box-shadow:0 4px 10px rgba(0,0,0,.4);color:#fff}
+.letter .seal svg{width:20px;height:20px}
+.letter h3{margin:0 0 12px;text-align:center;font:700 .85rem var(--sans);color:var(--red-2);letter-spacing:.18em}
+.letter p{margin:0;font:1.18rem/1.7 var(--serif);text-align:center;-webkit-user-select:text;user-select:text}
 
-    .header h1 {
-      margin: 0 0 6px;
-      font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-      font-size: 1.3rem;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-      background: linear-gradient(180deg, #f7dc9a, #d9a84a);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
+/* ---------- Win ---------- */
+.win{text-align:center;margin:auto 0}
+.win .trophy{width:110px;height:110px;margin:0 auto 14px;animation:float 3s ease-in-out infinite;filter:drop-shadow(0 14px 24px rgba(0,0,0,.45))}
+@keyframes float{50%{transform:translateY(-8px)}}
+.win h2{margin:0 0 10px;font:italic 700 2rem/1.1 var(--serif)}
+.win p{margin:0 auto;max-width:300px;color:var(--muted)}
 
-    .header .sub {
-      margin: 0;
-      font-size: 0.8rem;
-      color: var(--muted);
-      letter-spacing: 0.02em;
-    }
-
-    /* ---------- Screens ---------- */
-    .screen { display: none; }
-    .screen.active { display: block; animation: fade 0.28s ease; }
-
-    @keyframes fade {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: none; }
-    }
-
-    /* ---------- Team selection ---------- */
-    .lede {
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.82rem;
-      letter-spacing: 0.02em;
-      margin: 0 0 16px;
-    }
-
-    .team-btn {
-      position: relative;
-      width: 100%;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      padding: 20px;
-      margin-bottom: 12px;
-      border-radius: 18px;
-      border: 1px solid transparent;
-      font-family: inherit;
-      font-size: 1rem;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-      cursor: pointer;
-      overflow: hidden;
-      transition: transform 0.18s ease, box-shadow 0.18s ease;
-    }
-
-    .team-btn:active { transform: scale(0.985); }
-
-    .team-btn .icon { width: 26px; height: 26px; flex: none; }
-
-    .team-btn .label {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 2px;
-    }
-    .team-btn .name { font-size: 1.02rem; }
-    .team-btn .tag {
-      font-size: 0.68rem;
-      font-weight: 500;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      opacity: 0.7;
-    }
-
-    .team-btn .chev {
-      position: absolute;
-      right: 18px;
-      width: 18px;
-      height: 18px;
-      opacity: 0.5;
-    }
-
-    .team-btn.white {
-      background: linear-gradient(160deg, #ffffff 0%, #e9f3f8 50%, #cfe2ec 100%);
-      color: #0a1a15;
-      box-shadow: 0 12px 26px rgba(180, 210, 225, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.8);
-    }
-    .team-btn.blue {
-      background: linear-gradient(160deg, #2f7cc4 0%, #1f5a97 55%, #143c68 100%);
-      color: #eaf4ff;
-      box-shadow: 0 12px 26px rgba(31, 90, 151, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.18);
-    }
-
-    @media (hover: hover) {
-      .team-btn:hover { transform: translateY(-2px); }
-      .team-btn.white:hover {
-        box-shadow: 0 18px 34px rgba(180, 210, 225, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.8);
-      }
-      .team-btn.blue:hover {
-        box-shadow: 0 18px 34px rgba(31, 90, 151, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.18);
-      }
-    }
-
-    .foot {
-      text-align: center;
-      font-size: 0.72rem;
-      color: var(--muted);
-      margin: 16px 0 0;
-      letter-spacing: 0.04em;
-    }
-    .foot .dot { color: var(--gold); margin: 0 4px; }
-
-    /* ---------- Meta + progress ---------- */
-    .meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 10px;
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      font-size: 0.66rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--muted);
-    }
-    .badge.white {
-      color: #eef4f1;
-      background: rgba(255, 255, 255, 0.07);
-      border-color: rgba(255, 255, 255, 0.14);
-    }
-    .badge.blue {
-      color: #8ecbf5;
-      background: rgba(90, 169, 230, 0.12);
-      border-color: rgba(90, 169, 230, 0.3);
-    }
-
-    .step {
-      font-size: 0.66rem;
-      letter-spacing: 0.09em;
-      text-transform: uppercase;
-      color: var(--muted);
-    }
-
-    .progress {
-      height: 3px;
-      border-radius: 3px;
-      background: rgba(255, 255, 255, 0.06);
-      overflow: hidden;
-      margin-bottom: 22px;
-    }
-    .progress span {
-      display: block;
-      height: 100%;
-      width: 0;
-      border-radius: 3px;
-      background: linear-gradient(90deg, #d9a84a, #f7dc9a);
-      box-shadow: 0 0 10px rgba(240, 197, 107, 0.5);
-      transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    /* ---------- Panel (unlock intro) ---------- */
-    .panel { text-align: center; margin-bottom: 20px; }
-
-    .panel-icon {
-      display: inline-grid;
-      place-items: center;
-      width: 44px;
-      height: 44px;
-      border-radius: 14px;
-      margin-bottom: 12px;
-      background: radial-gradient(circle at 50% 30%, rgba(240, 197, 107, 0.18), rgba(240, 197, 107, 0.04));
-      border: 1px solid rgba(240, 197, 107, 0.25);
-      color: var(--gold);
-    }
-    .panel-icon svg { width: 22px; height: 22px; }
-
-    .panel-title {
-      margin: 0 0 6px;
-      font-family: "Iowan Old Style", Palatino, Georgia, serif;
-      font-size: 1.05rem;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-    }
-
-    .panel-hint {
-      margin: 0;
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
-    /* ---------- Fields ---------- */
-    .field { margin-bottom: 16px; }
-
-    .label {
-      display: block;
-      margin: 0 0 8px;
-      font-size: 0.66rem;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--gold);
-    }
-
-    .otp-row {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 6px;
-    }
-
-    .otp-input {
-      width: 100%;
-      height: 52px;
-      text-align: center;
-      font-family: inherit;
-      font-size: 1.15rem;
-      font-weight: 600;
-      color: var(--text);
-      caret-color: var(--gold);
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      outline: none;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
-    }
-    .otp-input:focus {
-      border-color: var(--gold);
-      background: #0a1613;
-      box-shadow: 0 0 0 3px rgba(240, 197, 107, 0.14);
-    }
-
-    /* ---------- Messages ---------- */
-    .msg {
-      min-height: 18px;
-      margin: 4px 0 12px;
-      text-align: center;
-      font-size: 0.8rem;
-    }
-    .msg.err { color: var(--err); }
-    .msg.ok { color: var(--ok); }
-
-    /* ---------- Buttons ---------- */
-    .btn {
-      width: 100%;
-      padding: 15px;
-      border-radius: 14px;
-      border: 1px solid transparent;
-      font-family: inherit;
-      font-size: 0.9rem;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-      cursor: pointer;
-      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-    .btn:active { transform: scale(0.99); }
-    .btn + .btn { margin-top: 9px; }
-
-    .btn-primary {
-      background: linear-gradient(180deg, #f7dc9a 0%, #e0b35a 100%);
-      color: #1a1305;
-      box-shadow: 0 10px 22px rgba(240, 197, 107, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.5);
-    }
-    .btn-primary:hover {
-      box-shadow: 0 14px 28px rgba(240, 197, 107, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.5);
-    }
-
-    .btn-ghost {
-      background: transparent;
-      border-color: var(--border);
-      color: var(--muted);
-    }
-    .btn-ghost:hover { border-color: var(--border-2); color: #a9bcb4; }
-
-    /* ---------- Riddle card ---------- */
-    .riddle-card {
-      position: relative;
-      background: linear-gradient(180deg, rgba(16, 32, 27, 0.9), rgba(8, 18, 16, 0.95));
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 22px 20px;
-      margin-bottom: 20px;
-      min-height: 110px;
-      overflow: hidden;
-    }
-    .riddle-card::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background: radial-gradient(120% 80% at 50% 0%, rgba(240, 197, 107, 0.08), transparent 60%);
-    }
-
-    .riddle-label {
-      position: relative;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.64rem;
-      font-weight: 700;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--gold);
-      margin-bottom: 12px;
-    }
-    .riddle-label::before {
-      content: "";
-      width: 6px;
-      height: 6px;
-      border-radius: 1px;
-      transform: rotate(45deg);
-      background: var(--gold);
-      box-shadow: 0 0 8px rgba(240, 197, 107, 0.6);
-    }
-
-    .riddle-text {
-      position: relative;
-      margin: 0;
-      font-size: 1rem;
-      line-height: 1.7;
-      color: var(--text);
-    }
-
-    /* ---------- Win ---------- */
-    .win { text-align: center; padding: 8px 0 2px; }
-
-    .win-icon {
-      display: inline-grid;
-      place-items: center;
-      width: 64px;
-      height: 64px;
-      margin-bottom: 14px;
-      border-radius: 20px;
-      background: radial-gradient(circle at 50% 30%, rgba(240, 197, 107, 0.25), rgba(240, 197, 107, 0.04));
-      border: 1px solid rgba(240, 197, 107, 0.3);
-      color: var(--gold);
-      animation: pulse 2.4s ease-in-out infinite;
-    }
-    .win-icon svg { width: 32px; height: 32px; }
-
-    @keyframes pulse {
-      0%, 100% { box-shadow: 0 0 30px rgba(240, 197, 107, 0.25); }
-      50% { box-shadow: 0 0 44px rgba(240, 197, 107, 0.45); }
-    }
-
-    .win h2 {
-      margin: 0 0 8px;
-      font-family: "Iowan Old Style", Palatino, Georgia, serif;
-      font-size: 1.25rem;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-      background: linear-gradient(180deg, #f7dc9a, #d9a84a);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
-
-    .win p {
-      margin: 0 0 22px;
-      font-size: 0.86rem;
-      line-height: 1.65;
-      color: var(--muted);
-    }
-
-    /* ---------- Reduced motion ---------- */
-    @media (prefers-reduced-motion: reduce) {
-      .snow { animation: none; }
-      .win-icon { animation: none; }
-      .screen.active { animation: none; }
-    }
-  </style>
+/* ---------- Desktop gate ---------- */
+.gate{display:none;position:fixed;inset:0;z-index:99;background:var(--deep);color:var(--cream);text-align:center;
+  align-items:center;justify-content:center;padding:30px;font:italic 700 1.6rem/1.3 var(--serif)}
+.gate small{display:block;margin-top:10px;font:400 1rem var(--sans);color:var(--muted)}
+@media (min-width:600px) and (pointer:fine){.gate{display:flex}}
+@media (orientation:landscape) and (max-height:480px){.gate{display:flex}.gate small::after{content:" Rotate to portrait."}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
 </head>
 <body>
-  <div class="aurora" aria-hidden="true"></div>
-  <div class="snow" aria-hidden="true"></div>
+<div class="scene"></div>
+<canvas id="snow"></canvas>
+<div class="lights" aria-hidden="true">
+  <svg viewBox="0 0 400 30" preserveAspectRatio="none"><path d="M0 4 Q50 22 100 6 T200 6 T300 6 T400 4" fill="none" stroke="#1c2e27" stroke-width="2"/></svg>
+  <div class="bulbs" id="bulbs"></div>
+</div>
 
-  <main class="app">
-    <header class="header">
-      <div class="mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
-             stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 3 7 10h3l-4 6h5v4h2v-4h5l-4-6h3l-5-7z"/>
+<main class="app">
+
+  <!-- Welcome -->
+  <section id="screenTeam" class="screen active">
+    <div class="body">
+      <div class="hero">
+        <svg class="tree" viewBox="0 0 120 140" aria-hidden="true">
+          <polygon points="60,8 92,54 76,54 104,94 80,94 112,128 8,128 40,94 16,94 44,54 28,54" fill="#1f7a4f"/>
+          <polygon points="60,8 76,54 44,54" fill="#2a9a62"/>
+          <rect x="52" y="128" width="16" height="10" fill="#6b3f22"/>
+          <polygon points="60,0 63,7 70,7 64,11 66,18 60,14 54,18 56,11 50,7 57,7" fill="#f4cf7a"/>
+          <circle cx="48" cy="60" r="5" fill="#d62f3a"/><circle cx="72" cy="80" r="5" fill="#f4cf7a"/>
+          <circle cx="42" cy="102" r="5" fill="#f4cf7a"/><circle cx="78" cy="108" r="5" fill="#d62f3a"/>
+          <circle cx="60" cy="38" r="4" fill="#d62f3a"/>
         </svg>
+        <h1><b>CHRISTMAS 2026</b>Treasure Hunt</h1>
+        <p>Solve 12 clues. Find the gift.</p>
       </div>
-      <h1>Christmas Treasure Hunt</h1>
-      <p class="sub">Follow the clues. Unwrap the magic.</p>
-    </header>
-
-    <!-- Screen 1: Team Selection -->
-    <section id="screenTeam" class="screen active">
-      <p class="lede">Select your team to begin</p>
-
-      <button class="team-btn white" onclick="selectTeam('A')">
-        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-             stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
-          <path d="M12 3v18M4.5 7.5l15 9M19.5 7.5l-15 9"/>
-          <path d="M12 6.5 9.8 8.5M12 6.5l2.2 2M12 17.5l-2.2-2M12 17.5l2.2-2"/>
-        </svg>
-        <span class="label">
-          <span class="name">Team White</span>
-          <span class="tag">Team A</span>
-        </span>
-        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M9 5l7 7-7 7"/>
-        </svg>
-      </button>
-
-      <button class="team-btn blue" onclick="selectTeam('B')">
-        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-             stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M12 3l2.4 5.6L20 9.2l-4 3.9.9 5.9L12 16.2 7.1 19l.9-5.9-4-3.9 5.6-.6L12 3z"/>
-        </svg>
-        <span class="label">
-          <span class="name">Team Blue</span>
-          <span class="tag">Team B</span>
-        </span>
-        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M9 5l7 7-7 7"/>
-        </svg>
-      </button>
-
-      <p class="foot">12 clues <span class="dot">·</span> 2 teams <span class="dot">·</span> 1 prize</p>
-    </section>
-
-    <!-- Screen 2: Unlock (code entry) -->
-    <section id="screenUnlock" class="screen">
-      <div class="meta">
-        <span id="teamBadgeUnlock" class="badge white">Team White</span>
-        <span id="stepCounterUnlock" class="step">Clue 1 of 12</span>
+      <div class="teams">
+        <button class="team white" onclick="selectTeam('A')">
+          <span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v18M4.5 7.5l15 9M19.5 7.5l-15 9"/></svg></span>
+          <span class="t"><strong>Team White</strong><span>Team A</span></span>
+          <svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+        <button class="team blue" onclick="selectTeam('B')">
+          <span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l2.4 5.6L20 9.2l-4 3.9.9 5.9L12 16.2 7.1 19l.9-5.9-4-3.9 5.6-.6L12 3z"/></svg></span>
+          <span class="t"><strong>Team Blue</strong><span>Team B</span></span>
+          <svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
       </div>
-      <div class="progress"><span id="progressBar"></span></div>
+      <p class="mini">Pick your team to begin</p>
+    </div>
+  </section>
 
-      <div class="panel">
-        <span class="panel-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
-               stroke-linecap="round" stroke-linejoin="round">
-            <rect x="4.5" y="10.5" width="15" height="9.5" rx="2.5"/>
-            <path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>
-          </svg>
-        </span>
-        <h2 id="unlockTitle" class="panel-title">Unlock Clue 1</h2>
-        <p id="unlockHint" class="panel-hint">Enter the starting code to reveal the first clue.</p>
-      </div>
-
-      <div id="prevBlock" class="field" style="display: none;">
-        <label id="prevLabel" class="label">Code 1</label>
-        <div id="prevOtp" class="otp-row"></div>
-      </div>
-
-      <div class="field">
-        <label id="currLabel" class="label">Code 1</label>
-        <div id="currOtp" class="otp-row"></div>
-      </div>
-
+  <!-- Unlock -->
+  <section id="screenUnlock" class="screen">
+    <div class="meta"><span id="teamBadgeUnlock" class="badge white">Team White</span><span id="stepCounterUnlock" class="step">Clue 1 of 12</span></div>
+    <div class="orbs" id="orbsUnlock"></div>
+    <div class="body">
+      <svg class="gift" viewBox="0 0 80 80" aria-hidden="true">
+        <rect x="10" y="32" width="60" height="42" rx="6" fill="#d62f3a"/>
+        <rect x="6" y="24" width="68" height="14" rx="5" fill="#ee4450"/>
+        <rect x="35" y="24" width="10" height="50" fill="#f4cf7a"/>
+        <path d="M40 24c-4-14-20-14-18-6s14 6 18 6zM40 24c4-14 20-14 18-6s-14 6-18 6z" fill="none" stroke="#f4cf7a" stroke-width="5" stroke-linejoin="round"/>
+      </svg>
+      <h2 id="unlockTitle" class="title">Unlock Clue 1</h2>
+      <p id="unlockHint" class="hint">Enter the starting code.</p>
+      <div id="prevBlock" class="field" style="display:none"><label id="prevLabel" class="flabel">Code 1</label><div id="prevOtp" class="otp"></div></div>
+      <div class="field"><label id="currLabel" class="flabel">Code 1</label><div id="currOtp" class="otp"></div></div>
       <div id="verifyMsg" class="msg"></div>
-
+    </div>
+    <div class="actions">
       <button class="btn btn-primary" onclick="checkCodes()">Unlock clue</button>
       <button class="btn btn-ghost" onclick="backFromUnlock()">Back</button>
-    </section>
+    </div>
+  </section>
 
-    <!-- Screen 3: Riddle -->
-    <section id="screenRiddle" class="screen">
-      <div class="meta">
-        <span id="teamBadgeRiddle" class="badge white">Team White</span>
-        <span id="stepCounterRiddle" class="step">Clue 1 of 12</span>
+  <!-- Riddle -->
+  <section id="screenRiddle" class="screen">
+    <div class="meta"><span id="teamBadgeRiddle" class="badge white">Team White</span><span id="stepCounterRiddle" class="step">Clue 1 of 12</span></div>
+    <div class="orbs" id="orbsRiddle"></div>
+    <div class="body" style="justify-content:center">
+      <div class="letter">
+        <span class="seal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.4 5.6L20 9.2l-4 3.9.9 5.9L12 16.2 7.1 19l.9-5.9-4-3.9 5.6-.6z"/></svg></span>
+        <h3>YOUR CLUE</h3>
+        <p id="riddleText"></p>
       </div>
-      <div class="progress"><span id="progressBarRiddle"></span></div>
-
-      <div class="riddle-card">
-        <div class="riddle-label">Clue</div>
-        <p id="riddleText" class="riddle-text"></p>
-      </div>
-
+    </div>
+    <div class="actions">
       <button class="btn btn-primary" id="riddleNext" onclick="nextFromRiddle()">Enter next code</button>
       <button class="btn btn-ghost" onclick="resetGame()">Exit hunt</button>
-    </section>
+    </div>
+  </section>
 
-    <!-- Screen 4: Win -->
-    <section id="screenWin" class="screen">
-      <div class="win">
-        <span class="win-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
-               stroke-linecap="round" stroke-linejoin="round">
-            <rect x="4" y="9" width="16" height="11" rx="1.5"/>
-            <path d="M4 13h16"/>
-            <path d="M12 9v11"/>
-            <path d="M12 9c0-2.5-2-4-3.5-4S6 6.5 6 7.5 8 9 12 9z"/>
-            <path d="M12 9c0-2.5 2-4 3.5-4S18 6.5 18 7.5 16 9 12 9z"/>
-          </svg>
-        </span>
-        <h2 id="winTitle">Team White wins</h2>
-        <p>You completed all twelve clues in order. Head to the finish line to claim your prize.</p>
-        <button class="btn btn-ghost" onclick="resetGame()">Start over</button>
-      </div>
-    </section>
-  </main>
+  <!-- Win -->
+  <section id="screenWin" class="screen">
+    <div class="win">
+      <svg class="trophy" viewBox="0 0 80 80" aria-hidden="true">
+        <rect x="10" y="32" width="60" height="42" rx="6" fill="#d62f3a"/>
+        <rect x="6" y="24" width="68" height="14" rx="5" fill="#ee4450"/>
+        <rect x="35" y="24" width="10" height="50" fill="#f4cf7a"/>
+        <path d="M40 24c-4-14-20-14-18-6s14 6 18 6zM40 24c4-14 20-14 18-6s-14 6-18 6z" fill="none" stroke="#f4cf7a" stroke-width="5" stroke-linejoin="round"/>
+      </svg>
+      <h2 id="winTitle">Team White wins!</h2>
+      <p>You solved all 12 clues in order. Head to the finish line to claim your prize.</p>
+    </div>
+    <div class="actions"><button class="btn btn-primary" onclick="resetGame()">Play again</button></div>
+  </section>
+</main>
 
-  <script>
-    const SHEET_CSV_URL =
-      "https://docs.google.com/spreadsheets/d/1Hc1gVpXfGXVckzVK5KXgvNeHLZE7I6P7nlFYZr-Jyz8/export?format=csv";
-    const CACHE_KEY = "xmas_hunt_riddles_v1";
+<div class="gate"><div>Open this on your phone<small>This treasure hunt is made for mobile.</small></div></div>
 
-    // Hardcoded 6-digit codes: Team A = Team White, Team B = Team Blue
-    const CODES = {
-      A: ["482915", "739104", "158627", "904382", "621759", "385410", "847293", "219648", "563801", "972146", "308574", "694218"],
-      B: ["517830", "860249", "342916", "795403", "128675", "643192", "951728", "274681", "409357", "836512", "592463", "718034"]
-    };
+<script>
+const SHEET_CSV_URL="https://docs.google.com/spreadsheets/d/1Hc1gVpXfGXVckzVK5KXgvNeHLZE7I6P7nlFYZr-Jyz8/export?format=csv";
+const CACHE_KEY="xmas_hunt_riddles_v1";
+const CODES={
+  A:["482915","739104","158627","904382","621759","385410","847293","219648","563801","972146","308574","694218"],
+  B:["517830","860249","342916","795403","128675","643192","951728","274681","409357","836512","592463","718034"]
+};
+const TOTAL=12;
+let riddles={A:{},B:{}},currentTeam=null,currentIndex=0,busy=false;
 
-    const TOTAL = 12;
+const $=id=>document.getElementById(id);
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 
-    // Riddles map populated from Google Sheets: { A: { 1: "..." }, B: { 1: "..." } }
-    let riddles = { A: {}, B: {} };
-    let currentTeam = null;
-    let currentIndex = 0;   // index of the clue being unlocked / displayed (0..11)
-    let busy = false;
+/* ---------- Decor ---------- */
+(function(){
+  const b=$("bulbs"),c=["r","g","y"];
+  for(let i=0;i<14;i++){const d=document.createElement("i");d.className="bulb "+c[i%3];b.appendChild(d)}
+  const cv=$("snow"),x=cv.getContext("2d");
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  let w,h,f=[];
+  const size=()=>{const r=devicePixelRatio||1;w=cv.width=innerWidth*r;h=cv.height=innerHeight*r;cv.style.width=innerWidth+"px";cv.style.height=innerHeight+"px"};
+  size();addEventListener("resize",size);
+  for(let i=0;i<55;i++)f.push({x:Math.random(),y:Math.random(),r:Math.random()*2.2+.8,s:Math.random()*.0007+.0003,d:Math.random()*6});
+  let t=0;
+  (function loop(){
+    x.clearRect(0,0,w,h);x.fillStyle="rgba(255,255,255,.8)";t+=.01;
+    f.forEach(p=>{p.y+=p.s;if(p.y>1.02){p.y=-.02;p.x=Math.random()}
+      x.beginPath();x.arc((p.x+Math.sin(t+p.d)*.015)*w,p.y*h,p.r*(devicePixelRatio||1),0,7);x.fill()});
+    requestAnimationFrame(loop);
+  })();
+})();
 
-    /* ---------- CSV parsing ---------- */
-    function parseCSVLine(line) {
-      const cols = [];
-      let cur = "";
-      let quoted = false;
-      for (let i = 0; i < line.length; i++) {
-        const ch = line[i];
-        if (ch === '"') {
-          if (quoted && line[i + 1] === '"') { cur += '"'; i++; }
-          else { quoted = !quoted; }
-        } else if (ch === "," && !quoted) {
-          cols.push(cur.trim());
-          cur = "";
-        } else {
-          cur += ch;
-        }
+/* ---------- CSV ---------- */
+function parseCSVLine(line){
+  const cols=[];let cur="",q=false;
+  for(let i=0;i<line.length;i++){const ch=line[i];
+    if(ch==='"'){if(q&&line[i+1]==='"'){cur+='"';i++}else q=!q}
+    else if(ch===","&&!q){cols.push(cur.trim());cur=""}else cur+=ch}
+  cols.push(cur.trim());return cols;
+}
+function mapRowsToRiddles(text){
+  const lines=text.split(/\r?\n/).filter(l=>l.trim()!=="");
+  if(lines.length<2)return{A:{},B:{}};
+  const hd=parseCSVLine(lines[0]).map(h=>h.toLowerCase());
+  const ti=hd.indexOf("team"),si=hd.indexOf("step"),ri=hd.indexOf("riddle");
+  const next={A:{},B:{}};
+  for(let i=1;i<lines.length;i++){
+    const c=parseCSVLine(lines[i]),team=(c[ti]||"").toUpperCase(),step=Number(c[si]),r=c[ri]||"";
+    if((team==="A"||team==="B")&&step>=1&&step<=TOTAL&&r)next[team][step]=r;
+  }
+  return next;
+}
+const countLoaded=m=>Object.keys(m.A).length+Object.keys(m.B).length;
+
+async function loadRiddles(){
+  try{const p=JSON.parse(localStorage.getItem(CACHE_KEY)||"null");if(p&&countLoaded(p)>0)riddles=p}catch(e){}
+  try{
+    const res=await fetch(`${SHEET_CSV_URL}&t=${Date.now()}`,{cache:"no-store"});
+    if(!res.ok)throw 0;
+    const p=mapRowsToRiddles(await res.text());
+    if(countLoaded(p)>0){riddles=p;try{localStorage.setItem(CACHE_KEY,JSON.stringify(p))}catch(e){}}
+  }catch(e){}
+  if($("screenRiddle").classList.contains("active"))renderRiddleText();
+}
+
+/* ---------- Helpers ---------- */
+function showScreen(id){
+  document.querySelectorAll(".screen").forEach(el=>el.classList.remove("active"));
+  $(id).classList.add("active");
+}
+function updateBadge(id){
+  const el=$(id),a=currentTeam==="A";
+  el.textContent=a?"Team White":"Team Blue";el.className="badge "+(a?"white":"blue");
+}
+function renderOrbs(id,done,now){
+  const el=$(id);el.innerHTML="";
+  for(let i=0;i<TOTAL;i++){const s=document.createElement("i");
+    s.className="orb"+(i<done?" done":i===now?" now":"");el.appendChild(s)}
+}
+
+/* ---------- OTP ---------- */
+function buildOtpRow(id){
+  const box=$(id);box.innerHTML="";
+  for(let i=0;i<6;i++){
+    const inp=document.createElement("input");
+    inp.type="text";inp.inputMode="numeric";inp.pattern="[0-9]*";inp.maxLength=1;
+    inp.autocomplete="off";inp.setAttribute("aria-label","Digit "+(i+1));
+    inp.addEventListener("focus",()=>inp.select());
+    inp.addEventListener("input",e=>{
+      const d=e.target.value.replace(/\D/g,"");
+      if(d.length>1){
+        for(let k=0;k<d.length&&i+k<6;k++){box.children[i+k].value=d[k];box.children[i+k].classList.add("fill")}
+        box.children[Math.min(i+d.length,5)].focus();
+      }else{
+        e.target.value=d;inp.classList.toggle("fill",!!d);
+        if(d&&i<5)box.children[i+1].focus();
       }
-      cols.push(cur.trim());
-      return cols;
-    }
+      autoAdvance(id);
+    });
+    inp.addEventListener("keydown",e=>{
+      if(e.key==="Backspace"&&!e.target.value&&i>0)box.children[i-1].focus();
+      if(e.key==="Enter")checkCodes();
+    });
+    box.appendChild(inp);
+  }
+}
+const otpVal=id=>Array.from($(id).children).map(i=>i.value).join("");
+function clearOtp(id){$(id).classList.remove("shake");Array.from($(id).children).forEach(i=>{i.value="";i.classList.remove("fill")})}
 
-    function mapRowsToRiddles(text) {
-      const lines = text.split(/\r?\n/).filter((l) => l.trim() !== "");
-      if (lines.length < 2) return { A: {}, B: {} };
+/* jump from Code N-1 to Code N when the first row is full; auto-check when all full */
+function autoAdvance(id){
+  if(id==="prevOtp"&&otpVal("prevOtp").length===6)$("currOtp").children[0].focus();
+  const need=currentIndex>0?otpVal("prevOtp").length===6:true;
+  if(id==="currOtp"&&need&&otpVal("currOtp").length===6)setTimeout(checkCodes,160);
+}
 
-      const headers = parseCSVLine(lines[0]).map((h) => h.toLowerCase());
-      const teamIdx = headers.indexOf("team");
-      const stepIdx = headers.indexOf("step");
-      const riddleIdx = headers.indexOf("riddle");
+/* ---------- Flow ---------- */
+function selectTeam(t){buzz(12);currentTeam=t;currentIndex=0;showUnlock()}
 
-      const next = { A: {}, B: {} };
-      for (let i = 1; i < lines.length; i++) {
-        const cols = parseCSVLine(lines[i]);
-        const team = (cols[teamIdx] || "").toUpperCase();
-        const step = Number(cols[stepIdx]);
-        const riddle = cols[riddleIdx] || "";
-        if ((team === "A" || team === "B") && step >= 1 && step <= TOTAL && riddle) {
-          next[team][step] = riddle;
-        }
-      }
-      return next;
-    }
+function showUnlock(){
+  const n=currentIndex+1;
+  updateBadge("teamBadgeUnlock");
+  $("stepCounterUnlock").textContent=`Clue ${n} of ${TOTAL}`;
+  renderOrbs("orbsUnlock",currentIndex,currentIndex);
+  $("unlockTitle").textContent=`Unlock Clue ${n}`;
+  const pb=$("prevBlock");
+  if(currentIndex===0){pb.style.display="none";$("unlockHint").textContent="Enter the starting code."}
+  else{pb.style.display="block";$("prevLabel").textContent=`Code ${n-1}`;$("unlockHint").textContent=`Enter both codes to reveal Clue ${n}.`}
+  $("currLabel").textContent=`Code ${n}`;
+  clearOtp("prevOtp");clearOtp("currOtp");
+  const m=$("verifyMsg");m.textContent="";m.className="msg";
+  busy=false;showScreen("screenUnlock");
+  const first=$(currentIndex===0?"currOtp":"prevOtp").children[0];
+  setTimeout(()=>first&&first.focus(),120);
+}
 
-    function countLoadedRiddles(map) {
-      return Object.keys(map.A).length + Object.keys(map.B).length;
-    }
+function renderRiddleText(){
+  $("riddleText").textContent=riddles[currentTeam]?.[currentIndex+1]||"This clue hasn't loaded yet. Check your connection, or ask the host to refresh the sheet.";
+}
+function showRiddle(){
+  const n=currentIndex+1;
+  updateBadge("teamBadgeRiddle");
+  $("stepCounterRiddle").textContent=`Clue ${n} of ${TOTAL}`;
+  renderOrbs("orbsRiddle",currentIndex,currentIndex);
+  renderRiddleText();
+  $("riddleNext").textContent=currentIndex===TOTAL-1?"Finish hunt":"Enter next code";
+  if(document.activeElement)document.activeElement.blur();
+  showScreen("screenRiddle");
+}
 
-    /* ---------- Sheet sync (silent) ---------- */
-    async function loadRiddles() {
-      const cached = localStorage.getItem(CACHE_KEY);
-      if (cached) {
-        try {
-          const parsed = JSON.parse(cached);
-          if (countLoadedRiddles(parsed) > 0) riddles = parsed;
-        } catch (e) { /* ignore */ }
-      }
+function checkCodes(){
+  if(busy)return;
+  const m=$("verifyMsg");
+  let prevOk=true;
+  if(currentIndex>0)prevOk=otpVal("prevOtp")===CODES[currentTeam][currentIndex-1];
+  const ok=prevOk&&otpVal("currOtp")===CODES[currentTeam][currentIndex];
+  if(ok){
+    busy=true;buzz([15,40,25]);m.className="msg ok";m.textContent="Codes accepted";
+    setTimeout(()=>{busy=false;showRiddle()},450);
+  }else{
+    buzz([60,40,60]);m.className="msg err";
+    m.textContent=currentIndex>0?"Wrong code. Check both codes on the sheet.":"Wrong code. Check the sheet and try again.";
+    ["prevOtp","currOtp"].forEach(id=>{const el=$(id);el.classList.remove("shake");void el.offsetWidth;el.classList.add("shake")});
+  }
+}
+function nextFromRiddle(){
+  if(currentIndex===TOTAL-1)showWin();else{currentIndex++;showUnlock()}
+}
+function backFromUnlock(){
+  if(currentIndex===0)resetGame();else{currentIndex--;showRiddle()}
+}
+function showWin(){
+  buzz([30,60,30,60,120]);
+  $("winTitle").textContent=(currentTeam==="A"?"Team White":"Team Blue")+" wins!";
+  showScreen("screenWin");
+}
+function resetGame(){currentTeam=null;currentIndex=0;busy=false;showScreen("screenTeam")}
 
-      try {
-        const res = await fetch(`${SHEET_CSV_URL}&t=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const csvText = await res.text();
-        const parsed = mapRowsToRiddles(csvText);
-        if (countLoadedRiddles(parsed) > 0) {
-          riddles = parsed;
-          localStorage.setItem(CACHE_KEY, JSON.stringify(parsed));
-        }
-      } catch (err) {
-        // silently keep cached riddles
-      }
-
-      if (document.getElementById("screenRiddle").classList.contains("active")) {
-        renderRiddleText();
-      }
-    }
-
-    /* ---------- Screen helpers ---------- */
-    function showScreen(id) {
-      document.querySelectorAll(".screen").forEach((el) => el.classList.remove("active"));
-      document.getElementById(id).classList.add("active");
-    }
-
-    function updateBadge(elId) {
-      const el = document.getElementById(elId);
-      if (currentTeam === "A") {
-        el.textContent = "Team White";
-        el.className = "badge white";
-      } else {
-        el.textContent = "Team Blue";
-        el.className = "badge blue";
-      }
-    }
-
-    function setProgress(elId, stepNumber) {
-      document.getElementById(elId).style.width = `${(stepNumber / TOTAL) * 100}%`;
-    }
-
-    /* ---------- OTP inputs ---------- */
-    function buildOtpRow(containerId) {
-      const container = document.getElementById(containerId);
-      container.innerHTML = "";
-
-      for (let i = 0; i < 6; i++) {
-        const input = document.createElement("input");
-        input.type = "text";
-        input.inputMode = "numeric";
-        input.pattern = "[0-9]*";
-        input.maxLength = 1;
-        input.className = "otp-input";
-        input.autocomplete = "off";
-
-        input.addEventListener("input", (e) => {
-          const digits = e.target.value.replace(/\D/g, "");
-          if (digits.length > 1) {
-            for (let k = 0; k < digits.length && i + k < 6; k++) {
-              container.children[i + k].value = digits[k];
-            }
-            const focusAt = Math.min(i + digits.length, 5);
-            container.children[focusAt].focus();
-          } else {
-            e.target.value = digits;
-            if (digits && i < 5) container.children[i + 1].focus();
-          }
-        });
-
-        input.addEventListener("keydown", (e) => {
-          if (e.key === "Backspace" && !e.target.value && i > 0) {
-            container.children[i - 1].focus();
-          }
-        });
-
-        container.appendChild(input);
-      }
-    }
-
-    function getOtpValue(containerId) {
-      return Array.from(document.getElementById(containerId).querySelectorAll("input"))
-        .map((i) => i.value.trim())
-        .join("");
-    }
-
-    function clearOtp(containerId) {
-      document.getElementById(containerId)
-        .querySelectorAll("input")
-        .forEach((i) => (i.value = ""));
-    }
-
-    /* ---------- Game flow ---------- */
-    function selectTeam(team) {
-      currentTeam = team;
-      currentIndex = 0;
-      showUnlock();
-    }
-
-    function showUnlock() {
-      const n = currentIndex + 1;
-
-      updateBadge("teamBadgeUnlock");
-      document.getElementById("stepCounterUnlock").textContent = `Clue ${n} of ${TOTAL}`;
-      setProgress("progressBar", n - 1);
-
-      document.getElementById("unlockTitle").textContent = `Unlock Clue ${n}`;
-
-      const prevBlock = document.getElementById("prevBlock");
-      if (currentIndex === 0) {
-        prevBlock.style.display = "none";
-        document.getElementById("unlockHint").textContent =
-          "Enter the starting code to reveal the first clue.";
-      } else {
-        prevBlock.style.display = "block";
-        document.getElementById("prevLabel").textContent = `Code ${n - 1}`;
-        document.getElementById("unlockHint").textContent =
-          `Enter both codes to reveal Clue ${n}.`;
-      }
-
-      document.getElementById("currLabel").textContent = `Code ${n}`;
-
-      clearOtp("prevOtp");
-      clearOtp("currOtp");
-
-      const msg = document.getElementById("verifyMsg");
-      msg.textContent = "";
-      msg.className = "msg";
-
-      busy = false;
-      showScreen("screenUnlock");
-
-      const target = currentIndex === 0 ? "currOtp" : "prevOtp";
-      requestAnimationFrame(() => {
-        const first = document.getElementById(target).children[0];
-        if (first) first.focus();
-      });
-    }
-
-    function renderRiddleText() {
-      const n = currentIndex + 1;
-      document.getElementById("riddleText").textContent =
-        riddles[currentTeam]?.[n] ||
-        "This clue hasn't synced yet. Ask the host to refresh the sheet.";
-    }
-
-    function showRiddle() {
-      const n = currentIndex + 1;
-
-      updateBadge("teamBadgeRiddle");
-      document.getElementById("stepCounterRiddle").textContent = `Clue ${n} of ${TOTAL}`;
-      setProgress("progressBarRiddle", n);
-
-      renderRiddleText();
-
-      document.getElementById("riddleNext").textContent =
-        currentIndex === TOTAL - 1 ? "Finish hunt" : "Enter next code";
-
-      showScreen("screenRiddle");
-    }
-
-    function checkCodes() {
-      if (busy) return;
-
-      const msg = document.getElementById("verifyMsg");
-      const currExpected = CODES[currentTeam][currentIndex];
-      const currEntered = getOtpValue("currOtp");
-
-      let prevOk = true;
-      if (currentIndex > 0) {
-        const prevExpected = CODES[currentTeam][currentIndex - 1];
-        prevOk = getOtpValue("prevOtp") === prevExpected;
-      }
-
-      if (prevOk && currEntered === currExpected) {
-        busy = true;
-        msg.className = "msg ok";
-        msg.textContent = "Codes accepted";
-        setTimeout(() => {
-          busy = false;
-          showRiddle();
-        }, 420);
-      } else {
-        msg.className = "msg err";
-        msg.textContent = "Incorrect code. Check the sheet and try again.";
-      }
-    }
-
-    function nextFromRiddle() {
-      if (currentIndex === TOTAL - 1) {
-        showWin();
-      } else {
-        currentIndex++;
-        showUnlock();
-      }
-    }
-
-    function backFromUnlock() {
-      if (currentIndex === 0) {
-        resetGame();
-      } else {
-        currentIndex--;
-        showRiddle();
-      }
-    }
-
-    function showWin() {
-      const teamName = currentTeam === "A" ? "Team White" : "Team Blue";
-      document.getElementById("winTitle").textContent = `${teamName} wins`;
-      showScreen("screenWin");
-    }
-
-    function resetGame() {
-      currentTeam = null;
-      currentIndex = 0;
-      busy = false;
-      showScreen("screenTeam");
-    }
-
-    /* ---------- Init ---------- */
-    buildOtpRow("prevOtp");
-    buildOtpRow("currOtp");
-    loadRiddles();
-  </script>
+buildOtpRow("prevOtp");buildOtpRow("currOtp");loadRiddles();
+</script>
 </body>
 </html>
