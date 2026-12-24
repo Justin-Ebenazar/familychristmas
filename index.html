@@ -7,6 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>" />
 <title>Christmas Treasure Hunt 2026</title>
 <style>
 :root{
@@ -60,11 +61,18 @@ body{font-family:var(--sans);color:var(--cream);font-size:16px;line-height:1.45;
 .btn-ghost{margin-top:8px;height:48px;background:transparent;color:var(--muted);font-weight:500}
 
 /* ---------- Welcome ---------- */
-.hero{text-align:center;padding:14px 0 8px}
+.hero{text-align:center;padding:14px 0 8px;position:relative}
 .tree{width:132px;height:150px;margin:0 auto 6px;filter:drop-shadow(0 10px 24px rgba(0,0,0,.45))}
 .hero h1{margin:0;font:italic 700 2.1rem/1.05 var(--serif);letter-spacing:-.01em;color:var(--cream)}
 .hero h1 b{display:block;font-style:normal;font-size:.8rem;letter-spacing:.32em;color:var(--gold);font-weight:600;margin-bottom:6px}
 .hero p{margin:12px 0 0;color:var(--muted);font-size:.95rem}
+
+/* hamburger */
+.hamburger{position:absolute;top:0;right:0;width:44px;height:44px;display:grid;place-items:center;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:14px;
+  color:var(--cream);cursor:pointer;transition:transform .12s ease,background .15s ease}
+.hamburger:active{transform:scale(.94)}
+.hamburger svg{width:22px;height:22px}
 
 .teams{display:grid;gap:12px;margin-top:auto;padding-top:18px}
 .team{display:flex;align-items:center;gap:14px;width:100%;padding:16px 18px;border-radius:22px;border:1px solid rgba(255,255,255,.14);
@@ -87,6 +95,7 @@ body{font-family:var(--sans);color:var(--cream);font-size:16px;line-height:1.45;
 .badge{padding:6px 12px;border-radius:999px;font-size:.78rem;font-weight:700;border:1px solid}
 .badge.white{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3);color:#fff}
 .badge.blue{background:rgba(90,169,230,.18);border-color:rgba(90,169,230,.5);color:#a8d6fb}
+.badge.uat{background:rgba(244,207,122,.18);border-color:rgba(244,207,122,.55);color:var(--gold)}
 .step{font-size:.82rem;color:var(--muted);font-weight:600}
 .orbs{display:flex;gap:5px;margin-bottom:20px}
 .orb{flex:1;height:8px;border-radius:8px;background:rgba(255,255,255,.12);transition:background .4s,box-shadow .4s}
@@ -114,7 +123,7 @@ body{font-family:var(--sans);color:var(--cream);font-size:16px;line-height:1.45;
 /* ---------- Riddle ---------- */
 .letter{position:relative;margin:4px 0 8px;padding:30px 22px 26px;border-radius:22px;color:#33220f;
   background:linear-gradient(180deg,#fff8ea,#f4e6c6);box-shadow:0 18px 40px rgba(0,0,0,.45);
-  border:2px dashed rgba(168,31,43,.45);outline:6px solid #fff8ea;outline-offset:-10px;outline-color:transparent}
+  border:2px dashed rgba(168,31,43,.45)}
 .letter .seal{position:absolute;top:-18px;left:50%;transform:translateX(-50%);width:38px;height:38px;border-radius:50%;
   background:radial-gradient(circle at 35% 30%,#f26470,var(--red-2));display:grid;place-items:center;
   box-shadow:0 4px 10px rgba(0,0,0,.4);color:#fff}
@@ -127,7 +136,38 @@ body{font-family:var(--sans);color:var(--cream);font-size:16px;line-height:1.45;
 .win .trophy{width:110px;height:110px;margin:0 auto 14px;animation:float 3s ease-in-out infinite;filter:drop-shadow(0 14px 24px rgba(0,0,0,.45))}
 @keyframes float{50%{transform:translateY(-8px)}}
 .win h2{margin:0 0 10px;font:italic 700 2rem/1.1 var(--serif)}
-.win p{margin:0 auto;max-width:300px;color:var(--muted)}
+.win p{margin:0 auto;max-width:320px;color:var(--muted)}
+.timecard{margin:18px auto 0;padding:16px 20px;max-width:300px;border-radius:20px;
+  background:rgba(6,32,26,.75);border:1px solid rgba(244,207,122,.3)}
+.timecard .tl{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.timecard .tv{margin-top:6px;font:700 1.9rem/1 var(--sans);color:var(--gold);letter-spacing:-.02em}
+.timecard .tv small{font-size:.8rem;color:var(--muted);font-weight:600;letter-spacing:.04em;margin-left:4px}
+
+/* ---------- UAT / Demo overlay ---------- */
+.uat-overlay{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;
+  background:linear-gradient(180deg,#0a1a2e 0%,#07121f 100%);padding:calc(20px + var(--top)) 22px calc(20px + var(--bot))}
+.uat-overlay.active{display:flex}
+.uat-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.uat-pill{padding:6px 12px;border-radius:999px;font-size:.7rem;font-weight:700;letter-spacing:.12em;
+  text-transform:uppercase;background:rgba(244,207,122,.16);border:1px solid rgba(244,207,122,.45);color:var(--gold)}
+.uat-close{width:40px;height:40px;border-radius:12px;border:1px solid rgba(255,255,255,.14);
+  background:rgba(255,255,255,.06);color:var(--cream);display:grid;place-items:center;cursor:pointer}
+.uat-close svg{width:18px;height:18px}
+.uat-body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;justify-content:center}
+.uat-title{text-align:center;font:italic 700 1.5rem/1.1 var(--serif);margin:0 0 8px}
+.uat-sub{text-align:center;color:var(--muted);font-size:.9rem;margin:0 0 22px}
+.uat-steps{display:grid;gap:10px;margin-bottom:20px}
+.uat-step{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:16px;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);font-size:.88rem}
+.uat-step .num{width:28px;height:28px;border-radius:10px;flex:none;display:grid;place-items:center;
+  background:rgba(244,207,122,.16);color:var(--gold);font-weight:800;font-size:.82rem}
+.uat-step .txt{flex:1}
+.uat-step .txt strong{display:block;font-size:.9rem;color:var(--cream)}
+.uat-step .txt span{font-size:.78rem;color:var(--muted)}
+.uat-step .code{font:700 .9rem var(--sans);color:var(--gold);background:rgba(244,207,122,.12);
+  padding:4px 10px;border-radius:8px;border:1px solid rgba(244,207,122,.3);letter-spacing:.06em}
+.uat-note{font-size:.78rem;color:var(--muted);text-align:center;line-height:1.5;margin:0 0 18px}
+.uat-win .win h2{color:var(--gold)}
 
 /* ---------- Desktop gate ---------- */
 .gate{display:none;position:fixed;inset:0;z-index:99;background:var(--deep);color:var(--cream);text-align:center;
@@ -152,6 +192,9 @@ body{font-family:var(--sans);color:var(--cream);font-size:16px;line-height:1.45;
   <section id="screenTeam" class="screen active">
     <div class="body">
       <div class="hero">
+        <button class="hamburger" onclick="openUat()" aria-label="How to play">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
         <svg class="tree" viewBox="0 0 120 140" aria-hidden="true">
           <polygon points="60,8 92,54 76,54 104,94 80,94 112,128 8,128 40,94 16,94 44,54 28,54" fill="#1f7a4f"/>
           <polygon points="60,8 76,54 44,54" fill="#2a9a62"/>
@@ -192,8 +235,7 @@ body{font-family:var(--sans);color:var(--cream);font-size:16px;line-height:1.45;
         <path d="M40 24c-4-14-20-14-18-6s14 6 18 6zM40 24c4-14 20-14 18-6s-14 6-18 6z" fill="none" stroke="#f4cf7a" stroke-width="5" stroke-linejoin="round"/>
       </svg>
       <h2 id="unlockTitle" class="title">Unlock Clue 1</h2>
-      <p id="unlockHint" class="hint">Enter the starting code.</p>
-      <div id="prevBlock" class="field" style="display:none"><label id="prevLabel" class="flabel">Code 1</label><div id="prevOtp" class="otp"></div></div>
+      <p id="unlockHint" class="hint">Enter the code for this clue.</p>
       <div class="field"><label id="currLabel" class="flabel">Code 1</label><div id="currOtp" class="otp"></div></div>
       <div id="verifyMsg" class="msg"></div>
     </div>
@@ -230,11 +272,104 @@ body{font-family:var(--sans);color:var(--cream);font-size:16px;line-height:1.45;
         <path d="M40 24c-4-14-20-14-18-6s14 6 18 6zM40 24c4-14 20-14 18-6s-14 6-18 6z" fill="none" stroke="#f4cf7a" stroke-width="5" stroke-linejoin="round"/>
       </svg>
       <h2 id="winTitle">Team White wins!</h2>
-      <p>You solved all 12 clues in order. Head to the finish line to claim your prize.</p>
+      <p>You solved all 12 clues. Head to the finish line to claim your prize.</p>
+      <div class="timecard">
+        <div class="tl">Finish time</div>
+        <div class="tv" id="finishTime">0<small>ms</small></div>
+      </div>
     </div>
     <div class="actions"><button class="btn btn-primary" onclick="resetGame()">Play again</button></div>
   </section>
 </main>
+
+<!-- UAT Demo Overlay -->
+<div id="uatOverlay" class="uat-overlay">
+  <div class="uat-head">
+    <span class="uat-pill">UAT · Team Dev Demo</span>
+    <button class="uat-close" onclick="closeUat()" aria-label="Close demo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="uat-body">
+    <div id="uatIntro">
+      <h2 class="uat-title">How the game works</h2>
+      <p class="uat-sub">Team Dev showcase · 3-step UAT simulation</p>
+      <div class="uat-steps">
+        <div class="uat-step">
+          <span class="num">1</span>
+          <span class="txt"><strong>Enter Code 1</strong><span>Unlock the first clue.</span></span>
+          <span class="code">12345</span>
+        </div>
+        <div class="uat-step">
+          <span class="num">2</span>
+          <span class="txt"><strong>Enter Code 2</strong><span>Unlock the second clue.</span></span>
+          <span class="code">23456</span>
+        </div>
+        <div class="uat-step">
+          <span class="num">3</span>
+          <span class="txt"><strong>Enter Code 3</strong><span>Reach the finish and see time.</span></span>
+          <span class="code">34567</span>
+        </div>
+      </div>
+      <p class="uat-note">Same pipeline as the real hunt, but shortened to 3 steps with a UAT blue/gold theme. Finish time is shown in milliseconds.</p>
+      <button class="btn btn-primary" onclick="startUat()">Start UAT demo</button>
+    </div>
+
+    <!-- UAT Unlock -->
+    <div id="uatUnlock" style="display:none">
+      <div class="meta"><span class="badge uat" id="uatBadge">UAT · Step 1 of 3</span><span class="step" id="uatStepLabel">Code 1</span></div>
+      <div class="orbs" id="uatOrbs"></div>
+      <div style="text-align:center;margin-bottom:16px">
+        <svg class="gift" viewBox="0 0 80 80" aria-hidden="true" style="width:60px;height:60px">
+          <rect x="10" y="32" width="60" height="42" rx="6" fill="#2f7cc4"/>
+          <rect x="6" y="24" width="68" height="14" rx="5" fill="#4a9fe8"/>
+          <rect x="35" y="24" width="10" height="50" fill="#f4cf7a"/>
+        </svg>
+        <h2 class="title" id="uatUnlockTitle">Enter code 1</h2>
+        <p class="hint" id="uatUnlockHint">Try 12345</p>
+      </div>
+      <div class="field"><div id="uatOtp" class="otp" style="grid-template-columns:repeat(5,1fr)"></div></div>
+      <div id="uatMsg" class="msg"></div>
+      <div class="actions" style="padding-top:8px">
+        <button class="btn btn-primary" onclick="uatCheck()">Unlock</button>
+      </div>
+    </div>
+
+    <!-- UAT Riddle -->
+    <div id="uatRiddle" style="display:none">
+      <div class="meta"><span class="badge uat" id="uatBadgeR">UAT · Step 1 of 3</span><span class="step" id="uatStepLabelR">Clue 1</span></div>
+      <div class="orbs" id="uatOrbsR"></div>
+      <div class="letter" style="margin-top:20px">
+        <span class="seal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.4 5.6L20 9.2l-4 3.9.9 5.9L12 16.2 7.1 19l.9-5.9-4-3.9 5.6-.6z"/></svg></span>
+        <h3>UAT DEMO CLUE</h3>
+        <p id="uatRiddleText"></p>
+      </div>
+      <div class="actions" style="padding-top:20px">
+        <button class="btn btn-primary" id="uatNextBtn" onclick="uatNext()">Enter next code</button>
+      </div>
+    </div>
+
+    <!-- UAT Win -->
+    <div id="uatWin" style="display:none" class="uat-win">
+      <div class="win">
+        <svg class="trophy" viewBox="0 0 80 80" aria-hidden="true">
+          <rect x="10" y="32" width="60" height="42" rx="6" fill="#2f7cc4"/>
+          <rect x="6" y="24" width="68" height="14" rx="5" fill="#4a9fe8"/>
+          <rect x="35" y="24" width="10" height="50" fill="#f4cf7a"/>
+        </svg>
+        <h2>UAT demo complete!</h2>
+        <p>That's the full pipeline in showcase mode. The real hunt has 12 clues.</p>
+        <div class="timecard">
+          <div class="tl">UAT finish time</div>
+          <div class="tv" id="uatFinishTime">0<small>ms</small></div>
+        </div>
+      </div>
+      <div class="actions" style="padding-top:20px">
+        <button class="btn btn-primary" onclick="closeUat();resetGame()">Back to hunt</button>
+      </div>
+    </div>
+  </div>
+</div>
 
 <div class="gate"><div>Open this on your phone<small>This treasure hunt is made for mobile.</small></div></div>
 
@@ -246,10 +381,35 @@ const CODES={
   B:["517830","860249","342916","795403","128675","643192","951728","274681","409357","836512","592463","718034"]
 };
 const TOTAL=12;
-let riddles={A:{},B:{}},currentTeam=null,currentIndex=0,busy=false;
+let riddles={A:{},B:{}},currentTeam=null,currentIndex=0,busy=false,finishTime=0;
 
 const $=id=>document.getElementById(id);
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+
+/* ---------- Victory Jingle (Web Audio) ---------- */
+let audioCtx=null;
+function playJingle(){
+  try{
+    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended")audioCtx.resume();
+    const now=audioCtx.currentTime;
+    const notes=[
+      {f:659.25,t:0,d:0.18},{f:659.25,t:0.2,d:0.18},{f:659.25,t:0.4,d:0.18},
+      {f:659.25,t:0.62,d:0.35},
+      {f:659.25,t:1.0,d:0.18},{f:523.25,t:1.2,d:0.18},{f:587.33,t:1.4,d:0.18},{f:493.88,t:1.62,d:0.35},
+      {f:659.25,t:2.05,d:0.18},{f:659.25,t:2.25,d:0.18},{f:659.25,t:2.45,d:0.18},{f:659.25,t:2.65,d:0.18}
+    ];
+    notes.forEach(n=>{
+      const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+      o.type="triangle";o.frequency.value=n.f;
+      g.gain.setValueAtTime(0.0001,now+n.t);
+      g.gain.exponentialRampToValueAtTime(0.18,now+n.t+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001,now+n.t+n.d);
+      o.connect(g);g.connect(audioCtx.destination);
+      o.start(now+n.t);o.stop(now+n.t+n.d+0.05);
+    });
+  }catch(e){}
+}
 
 /* ---------- Decor ---------- */
 (function(){
@@ -318,7 +478,7 @@ function renderOrbs(id,done,now){
     s.className="orb"+(i<done?" done":i===now?" now":"");el.appendChild(s)}
 }
 
-/* ---------- OTP ---------- */
+/* ---------- OTP (single row) ---------- */
 function buildOtpRow(id){
   const box=$(id);box.innerHTML="";
   for(let i=0;i<6;i++){
@@ -335,7 +495,7 @@ function buildOtpRow(id){
         e.target.value=d;inp.classList.toggle("fill",!!d);
         if(d&&i<5)box.children[i+1].focus();
       }
-      autoAdvance(id);
+      if(otpVal(id).length===6)setTimeout(checkCodes,160);
     });
     inp.addEventListener("keydown",e=>{
       if(e.key==="Backspace"&&!e.target.value&&i>0)box.children[i-1].focus();
@@ -347,15 +507,8 @@ function buildOtpRow(id){
 const otpVal=id=>Array.from($(id).children).map(i=>i.value).join("");
 function clearOtp(id){$(id).classList.remove("shake");Array.from($(id).children).forEach(i=>{i.value="";i.classList.remove("fill")})}
 
-/* jump from Code N-1 to Code N when the first row is full; auto-check when all full */
-function autoAdvance(id){
-  if(id==="prevOtp"&&otpVal("prevOtp").length===6)$("currOtp").children[0].focus();
-  const need=currentIndex>0?otpVal("prevOtp").length===6:true;
-  if(id==="currOtp"&&need&&otpVal("currOtp").length===6)setTimeout(checkCodes,160);
-}
-
-/* ---------- Flow ---------- */
-function selectTeam(t){buzz(12);currentTeam=t;currentIndex=0;showUnlock()}
+/* ---------- Main Flow ---------- */
+function selectTeam(t){buzz(12);currentTeam=t;currentIndex=0;finishTime=0;showUnlock()}
 
 function showUnlock(){
   const n=currentIndex+1;
@@ -363,14 +516,12 @@ function showUnlock(){
   $("stepCounterUnlock").textContent=`Clue ${n} of ${TOTAL}`;
   renderOrbs("orbsUnlock",currentIndex,currentIndex);
   $("unlockTitle").textContent=`Unlock Clue ${n}`;
-  const pb=$("prevBlock");
-  if(currentIndex===0){pb.style.display="none";$("unlockHint").textContent="Enter the starting code."}
-  else{pb.style.display="block";$("prevLabel").textContent=`Code ${n-1}`;$("unlockHint").textContent=`Enter both codes to reveal Clue ${n}.`}
+  $("unlockHint").textContent="Enter the code for this clue.";
   $("currLabel").textContent=`Code ${n}`;
-  clearOtp("prevOtp");clearOtp("currOtp");
+  clearOtp("currOtp");
   const m=$("verifyMsg");m.textContent="";m.className="msg";
   busy=false;showScreen("screenUnlock");
-  const first=$(currentIndex===0?"currOtp":"prevOtp").children[0];
+  const first=$("currOtp").children[0];
   setTimeout(()=>first&&first.focus(),120);
 }
 
@@ -391,32 +542,143 @@ function showRiddle(){
 function checkCodes(){
   if(busy)return;
   const m=$("verifyMsg");
-  let prevOk=true;
-  if(currentIndex>0)prevOk=otpVal("prevOtp")===CODES[currentTeam][currentIndex-1];
-  const ok=prevOk&&otpVal("currOtp")===CODES[currentTeam][currentIndex];
+  const ok=otpVal("currOtp")===CODES[currentTeam][currentIndex];
   if(ok){
-    busy=true;buzz([15,40,25]);m.className="msg ok";m.textContent="Codes accepted";
+    busy=true;buzz([15,40,25]);m.className="msg ok";m.textContent="Code accepted";
     setTimeout(()=>{busy=false;showRiddle()},450);
   }else{
     buzz([60,40,60]);m.className="msg err";
-    m.textContent=currentIndex>0?"Wrong code. Check both codes on the sheet.":"Wrong code. Check the sheet and try again.";
-    ["prevOtp","currOtp"].forEach(id=>{const el=$(id);el.classList.remove("shake");void el.offsetWidth;el.classList.add("shake")});
+    m.textContent="Wrong code. Check the sheet and try again.";
+    const el=$("currOtp");el.classList.remove("shake");void el.offsetWidth;el.classList.add("shake");
   }
 }
 function nextFromRiddle(){
-  if(currentIndex===TOTAL-1)showWin();else{currentIndex++;showUnlock()}
+  if(currentIndex===TOTAL-1){showWin()}else{currentIndex++;showUnlock()}
 }
 function backFromUnlock(){
   if(currentIndex===0)resetGame();else{currentIndex--;showRiddle()}
 }
 function showWin(){
+  finishTime=Date.now();
   buzz([30,60,30,60,120]);
+  playJingle();
   $("winTitle").textContent=(currentTeam==="A"?"Team White":"Team Blue")+" wins!";
+  $("finishTime").innerHTML=finishTime.toLocaleString()+"<small>ms</small>";
   showScreen("screenWin");
 }
-function resetGame(){currentTeam=null;currentIndex=0;busy=false;showScreen("screenTeam")}
+function resetGame(){currentTeam=null;currentIndex=0;busy=false;finishTime=0;showScreen("screenTeam")}
 
-buildOtpRow("prevOtp");buildOtpRow("currOtp");loadRiddles();
+/* ---------- UAT Demo ---------- */
+let uatStep=0,uatBusy=false,uatStart=0;
+const UAT_CODES=["12345","23456","34567"];
+const UAT_RIDDLES=[
+  "UAT Clue 1: Look under the central table for the demo marker.",
+  "UAT Clue 2: Check near the main entrance display board.",
+  "UAT Clue 3: Final demo clue is at the reception desk."
+];
+
+function openUat(){
+  $("uatOverlay").classList.add("active");
+  $("uatIntro").style.display="block";
+  $("uatUnlock").style.display="none";
+  $("uatRiddle").style.display="none";
+  $("uatWin").style.display="none";
+  uatStep=0;uatBusy=false;
+}
+function closeUat(){
+  $("uatOverlay").classList.remove("active");
+  try{audioCtx&&audioCtx.state==="running"&&audioCtx.suspend()}catch(e){}
+}
+function startUat(){
+  uatStep=0;uatStart=Date.now();
+  $("uatIntro").style.display="none";
+  showUatUnlock();
+}
+function buildUatOtp(){
+  const box=$("uatOtp");box.innerHTML="";
+  for(let i=0;i<5;i++){
+    const inp=document.createElement("input");
+    inp.type="text";inp.inputMode="numeric";inp.pattern="[0-9]*";inp.maxLength=1;
+    inp.autocomplete="off";
+    inp.addEventListener("focus",()=>inp.select());
+    inp.addEventListener("input",e=>{
+      const d=e.target.value.replace(/\D/g,"");
+      if(d.length>1){
+        for(let k=0;k<d.length&&i+k<5;k++){box.children[i+k].value=d[k];box.children[i+k].classList.add("fill")}
+        box.children[Math.min(i+d.length,4)].focus();
+      }else{
+        e.target.value=d;inp.classList.toggle("fill",!!d);
+        if(d&&i<4)box.children[i+1].focus();
+      }
+      if(uatVal().length===5)setTimeout(uatCheck,160);
+    });
+    inp.addEventListener("keydown",e=>{
+      if(e.key==="Backspace"&&!e.target.value&&i>0)box.children[i-1].focus();
+      if(e.key==="Enter")uatCheck();
+    });
+    box.appendChild(inp);
+  }
+}
+const uatVal=()=>Array.from($("uatOtp").children).map(i=>i.value).join("");
+function clearUatOtp(){Array.from($("uatOtp").children).forEach(i=>{i.value="";i.classList.remove("fill")})}
+
+function showUatUnlock(){
+  $("uatIntro").style.display="none";
+  $("uatWin").style.display="none";
+  $("uatRiddle").style.display="none";
+  $("uatUnlock").style.display="block";
+  $("uatBadge").textContent=`UAT · Step ${uatStep+1} of 3`;
+  $("uatStepLabel").textContent=`Code ${uatStep+1}`;
+  $("uatUnlockTitle").textContent=`Enter code ${uatStep+1}`;
+  $("uatUnlockHint").textContent=`Try ${UAT_CODES[uatStep]}`;
+  const orbs=$("uatOrbs");orbs.innerHTML="";
+  for(let i=0;i<3;i++){const s=document.createElement("i");
+    s.className="orb"+(i<uatStep?" done":i===uatStep?" now":"");orbs.appendChild(s)}
+  clearUatOtp();
+  $("uatMsg").textContent="";$("uatMsg").className="msg";
+  if(!$("uatOtp").children.length)buildUatOtp();
+  uatBusy=false;
+  setTimeout(()=>{const f=$("uatOtp").children[0];f&&f.focus()},120);
+}
+function uatCheck(){
+  if(uatBusy)return;
+  const m=$("uatMsg");
+  if(uatVal()===UAT_CODES[uatStep]){
+    uatBusy=true;buzz([15,30,15]);m.className="msg ok";m.textContent="Code accepted";
+    setTimeout(()=>{uatBusy=false;showUatRiddle()},400);
+  }else{
+    buzz([50,30,50]);m.className="msg err";m.textContent="Wrong code. Try the one shown above.";
+    const el=$("uatOtp");el.classList.remove("shake");void el.offsetWidth;el.classList.add("shake");
+  }
+}
+function showUatRiddle(){
+  $("uatUnlock").style.display="none";
+  $("uatWin").style.display="none";
+  $("uatRiddle").style.display="block";
+  $("uatBadgeR").textContent=`UAT · Step ${uatStep+1} of 3`;
+  $("uatStepLabelR").textContent=`Clue ${uatStep+1}`;
+  const orbs=$("uatOrbsR");orbs.innerHTML="";
+  for(let i=0;i<3;i++){const s=document.createElement("i");
+    s.className="orb"+(i<=uatStep?" done":"")+(i===uatStep?" now":"");orbs.appendChild(s)}
+  $("uatRiddleText").textContent=UAT_RIDDLES[uatStep];
+  $("uatNextBtn").textContent=uatStep===2?"Finish demo":"Enter next code";
+}
+function uatNext(){
+  if(uatStep===2){showUatWin()}
+  else{uatStep++;showUatUnlock()}
+}
+function showUatWin(){
+  const t=Date.now()-uatStart;
+  playJingle();
+  $("uatUnlock").style.display="none";
+  $("uatRiddle").style.display="none";
+  $("uatWin").style.display="block";
+  $("uatFinishTime").innerHTML=t.toLocaleString()+"<small>ms</small>";
+}
+
+/* ---------- Init ---------- */
+buildOtpRow("currOtp");
+loadRiddles();
 </script>
 </body>
 </html>
